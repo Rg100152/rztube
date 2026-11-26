@@ -415,7 +415,7 @@ def find_free_port(start: int = 5000, attempts: int = 100) -> int:
     for port in range(start, start + attempts):
         probe = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         try:
-            probe.bind(("127.0.0.1", port))
+            probe.bind(("0.0.0.0", port))
             return port
         except OSError:
             continue
@@ -424,11 +424,32 @@ def find_free_port(start: int = 5000, attempts: int = 100) -> int:
     return start
 
 
+def get_lan_ip() -> str:
+    """Best-effort detection of this machine's LAN IP address."""
+    probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        # No packets are actually sent; this only picks the outgoing interface.
+        probe.connect(("8.8.8.8", 80))
+        return probe.getsockname()[0]
+    except OSError:
+        pass
+    finally:
+        probe.close()
+    try:
+        return socket.gethostbyname(socket.gethostname())
+    except OSError:
+        return "127.0.0.1"
+
+
 def main() -> None:
     port = find_free_port()
-    print(f"\n  RZTube Web by Raj Gautam")
-    print(f"  Open in browser: http://127.0.0.1:{port}\n")
-    app.run(host="127.0.0.1", port=port, debug=False, threaded=True)
+    lan_ip = get_lan_ip()
+    print("\n  RZTube Web by Raj Gautam")
+    print(f"  This device : http://127.0.0.1:{port}")
+    print(f"  Same network: http://{lan_ip}:{port}")
+    print("  (Devices must be on the same Wi-Fi/LAN. No internet exposure.)\n")
+    # 0.0.0.0 makes the app reachable from other devices on the same network.
+    app.run(host="0.0.0.0", port=port, debug=False, threaded=True)
 
 
 if __name__ == "__main__":

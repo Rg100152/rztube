@@ -66,7 +66,9 @@ app kisi bhi browser me seedha chalti hai.
 
 ## 3. Workflow
 
-1. **Startup:** `python3 app.py` → `find_free_port(5000)` → Flask dev server.
+1. **Startup:** `python3 app.py` → `find_free_port(5000)` → Flask dev server
+   bound to `0.0.0.0` so devices on the same LAN can connect; local and LAN
+   URLs are printed with auto-detected LAN IP.
 2. **Search:** browser `/search?q=...` → `search_youtube()` →
    `ytsearchN:<query>` with `extract_flat=True` → cached 15 min → grid.
 3. **Watch:** `/watch?v=<id>` → `inspect_video()` (`skip_download=True`) →
@@ -153,6 +155,8 @@ below 900 px.
 - Local file paths are sanitized with `os.path.basename` and verified with
   `os.path.commonpath` against `~/Videos` (no path traversal).
 - Session-based history only; no analytics, no account, no telemetry.
+- Server binds to `0.0.0.0` for LAN access only; it has no authentication and
+  must not be exposed to the public internet.
 - Only the user-submitted search term and watched video ID reach yt-dlp.
 - Online media is never written to disk by the application.
 

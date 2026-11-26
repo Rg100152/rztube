@@ -91,6 +91,37 @@ python3 app.py
 
 ---
 
+## Same-network access (phone / doosra laptop)
+
+App ab `0.0.0.0` par bind hoti hai. Startup me do URLs print hote hain:
+
+```text
+This device : http://127.0.0.1:5000
+Same network: http://192.168.1.23:5000
+```
+
+**Steps:**
+
+1. Dono devices **same Wi-Fi / LAN** se connected hone chahiye.
+2. Agar firewall on hai to port allow karein (Pop!_OS / Ubuntu):
+
+   ```bash
+   sudo ufw allow 5000:5010/tcp
+   ```
+
+3. Dusre device ke browser me **Same network** wala URL kholein.
+
+History (session cookie) ko restart ke baad bhi stable rakhne ke liye:
+
+```bash
+RZTUBE_SECRET="koi-lamba-random-string" python3 app.py
+```
+
+> **Security note:** ye server sirf local network ke liye hai; isme login nahi
+> hai. Ise internet par expose na karein aur public Wi-Fi par chalane se bachein.
+
+---
+
 ## Project structure
 
 ```
@@ -100,8 +131,13 @@ RZTube/
 ├── DESIGN.md          # Web Architecture SDD
 ├── LICENSE            # MIT License (Copyright 2026 Raj Gautam)
 ├── README.md          # Ye file
-└── templates/
-    └── index.html     # Poori dark YouTube-style UI (inline CSS + Jinja)
+├── templates/
+│   └── index.html     # Poori dark YouTube-style UI (inline CSS + Jinja)
+└── assets/
+    ├── rztube_logo.svg
+    ├── rztube_banner.svg
+    ├── screenshot-home.png
+    └── screenshot-watch.png
 ```
 
 ---
